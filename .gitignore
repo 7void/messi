@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.vercel/
+*.tsbuildinfo
+.env*
+next-env.d.ts
+
+# Local exports duplicate the site and are unnecessary for the Next.js build.
+/The Little Boy from Rosario.html
+/The-Little-Boy-from-Rosario-source.zip

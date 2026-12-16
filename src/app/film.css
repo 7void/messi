@@ -1,0 +1,167 @@
+/* The original still, shading, copy and chapter controls stay in their own layers. */
+.frame:has(.preview-layer) {
+  --preview: 0;
+}
+.preview-layer,
+.preview-layer video,
+.preview-layer::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.preview-layer {
+  opacity: var(--preview);
+  overflow: hidden;
+}
+.preview-layer video {
+  object-fit: cover;
+  object-position: var(--aim);
+}
+.preview-layer::after {
+  content: '';
+  background: linear-gradient(#0005, transparent 20%, transparent 80%, #0005);
+  box-shadow: inset 0 0 0 100vmax rgb(4 6 9 / calc(0.6 * var(--preview) * (1 - var(--preview))));
+}
+.preview-layer ~ .shade {
+  opacity: calc(1 - var(--preview) * (1 - var(--film-contrast)));
+}
+/* Leave the text reveal's animated opacity and the playback controls independent. */
+.preview-layer[data-playing] ~ .copy > :not(.preview-actions) {
+  filter: opacity(25%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview-layer ~ .copy > :not(.preview-actions) {
+    transition: filter 0.45s ease-in-out;
+  }
+}
+.paper .preview-layer:after {
+  background: linear-gradient(90deg, #060709b8, #06070959 72%, #06070977);
+}
+.preview-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  z-index: 2;
+  opacity: calc(var(--preview) * 0.84);
+  transform-origin: left;
+  background: var(--accent);
+  pointer-events: none;
+}
+.preview-actions {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + clamp(10px, 1.7svh, 22px));
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: auto;
+  animation: preview-show 0.45s ease-out both;
+}
+.preview-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 42px;
+  white-space: nowrap;
+  text-shadow: 0 1px 7px #000;
+}
+.preview-actions svg {
+  color: var(--accent);
+  width: 33px;
+  height: 33px;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: 50%;
+  padding: 8px;
+  stroke-width: 1.55;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s;
+}
+.preview-actions button:hover svg {
+  transform: scale(1.08);
+  border-color: currentColor;
+}
+.preview-actions button:active svg {
+  transform: scale(0.94);
+}
+@keyframes preview-show {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (min-aspect-ratio: 6/5) {
+  .trophy .preview-actions {
+    top: 100%;
+    left: calc(50% + 38px);
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  /* Keep the whole pitch visible, with the original photograph above and below. */
+  .preview-layer video:not(.vertical) {
+    top: clamp(9svh, calc(30svh - 28.125vw), 19svh);
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+  }
+  .preview-layer video.vertical {
+    object-position: var(--vertical-aim);
+  }
+  .frame:has(.preview-layer) .still {
+    opacity: calc(1 - var(--preview) * 0.5);
+  }
+  .preview-actions {
+    top: calc(100% + 3px);
+  }
+  .preview-actions button {
+    min-height: 40px;
+  }
+  .preview-actions svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+  }
+  .paper .preview-layer:after {
+    background: linear-gradient(#05060640, #05060644 26%, #050606b8 50%, #050606cc);
+  }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .preview-actions {
+    top: 100%;
+  }
+  .preview-actions button {
+    min-height: 34px;
+  }
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .preview-actions,
+  .trophy .preview-actions {
+    position: fixed;
+    top: var(--top);
+    left: 50%;
+    translate: -50% 0;
+  }
+  .preview-actions svg {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+  }
+  .preview-actions button {
+    min-width: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-actions {
+    animation: none;
+  }
+  .preview-actions svg {
+    transition: none;
+  }
+}
